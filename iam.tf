@@ -30,6 +30,28 @@ data "aws_iam_policy_document" "notifier" {
     actions   = ["logs:CreateLogStream", "logs:PutLogEvents"]
     resources = ["${aws_cloudwatch_log_group.notifier.arn}:*"]
   }
+
+  dynamic "statement" {
+    for_each = var.auto_remediate ? [1] : []
+    content {
+      sid       = "DeactivateUserKeys"
+      actions   = ["iam:UpdateAccessKey"]
+      resources = ["arn:${local.partition}:iam::${local.account_id}:user/*"]
+    }
+  }
+
+  dynamic "statement" {
+    for_each = var.auto_remediate && length(var.allow_list) > 0 ? [1] : []
+    content {
+      sid     = "NeverTouchAllowList"
+      effect  = "Deny"
+      actions = ["iam:UpdateAccessKey"]
+      resources = flatten([for u in var.allow_list : [
+        "arn:${local.partition}:iam::${local.account_id}:user/${u}",
+        "arn:${local.partition}:iam::${local.account_id}:user/*/${u}",
+      ]])
+    }
+  }
 }
 
 resource "aws_iam_role_policy" "notifier" {

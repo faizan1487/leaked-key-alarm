@@ -5,17 +5,59 @@ import logging
 import os
 
 import boto3
+from botocore.exceptions import BotoCoreError, ClientError
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
-_sns = boto3.client("sns")
+_clients = {}
+
+
+def _client(name):
+    if name not in _clients:
+        _clients[name] = boto3.client(name)
+    return _clients[name]
 
 
 def _actor(identity):
     if identity.get("type") == "Root":
         return "ROOT ACCOUNT"
     return identity.get("arn") or identity.get("principalId") or "unknown"
+
+
+def _allow_list():
+    return {name.lower() for name in json.loads(os.environ.get("ALLOW_LIST") or "[]")}
+
+
+def remediate(record):
+    if record.get("eventName") != "CreateAccessKey":
+        return None
+    if record.get("errorCode"):
+        return "None: the call failed, so no key was created"
+
+    identity = record.get("userIdentity") or {}
+    requested_user = (record.get("requestParameters") or {}).get("userName")
+    key = (record.get("responseElements") or {}).get("accessKey") or {}
+    key_id = key.get("accessKeyId")
+
+    if identity.get("type") == "Root" and not requested_user:
+        return f"Skipped: root access key {key_id}. Delete it by hand (IAM > Security credentials)"
+
+    user = requested_user or key.get("userName") or identity.get("userName")
+    if not key_id or not user:
+        return "Skipped: key ID or user name missing from the event"
+    if user.lower() in _allow_list():
+        return f"Skipped: {user} is on the allow-list"
+    if os.environ.get("AUTO_REMEDIATE") != "true":
+        return f"DRY RUN: would set key {key_id} for {user} to Inactive (auto_remediate is off)"
+
+    try:
+        _client("iam").update_access_key(UserName=user, AccessKeyId=key_id, Status="Inactive")
+    except (ClientError, BotoCoreError) as err:
+        logger.exception("deactivate failed key=%s user=%s", key_id, user)
+        code = err.response["Error"]["Code"] if isinstance(err, ClientError) else type(err).__name__
+        return f"FAILED to deactivate key {key_id} for {user}: {code}"
+    return f"Key {key_id} for {user} set to Inactive"
 
 
 def headline(record):
@@ -27,7 +69,7 @@ def headline(record):
     }.get(record.get("eventName"), record.get("eventName", "?"))
 
 
-def format_message(record):
+def format_message(record, action=None):
     identity = record.get("userIdentity", {})
     name = record.get("eventName", "?")
 
@@ -53,6 +95,9 @@ def format_message(record):
         lines.append(f"For user:   {req.get('userName', '(caller)')}")
         lines.append(f"Key ID:     {key}")
 
+    if action:
+        lines.append(f"Action:     {action}")
+
     if record.get("errorCode"):
         lines.append(f"Error:      {record['errorCode']}")
 
@@ -74,7 +119,10 @@ def extract_records(event):
 def lambda_handler(event, context):
     records = extract_records(event)
     for record in records:
-        logger.info("event=%s id=%s", record.get("eventName"), record.get("eventID"))
+        action = remediate(record)
+        logger.info("event=%s id=%s action=%s", record.get("eventName"), record.get("eventID"), action)
         subject = f"[AWS alarm] {headline(record)} - {record.get('recipientAccountId', '')}"[:100]
-        _sns.publish(TopicArn=os.environ["TOPIC_ARN"], Subject=subject, Message=format_message(record))
+        _client("sns").publish(
+            TopicArn=os.environ["TOPIC_ARN"], Subject=subject, Message=format_message(record, action)
+        )
     return {"sent": len(records)}

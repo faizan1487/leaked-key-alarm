@@ -1,0 +1,24 @@
+{
+  "eventVersion": "1.10",
+  "eventSource": "iam.amazonaws.com",
+  "eventName": "CreateAccessKey",
+  "eventTime": "2026-12-03T10:00:00Z",
+  "awsRegion": "us-east-1",
+  "sourceIPAddress": "203.0.113.10",
+  "userAgent": "aws-cli/2.17.0 test",
+  "recipientAccountId": "111122223333",
+  "eventType": "AwsApiCall",
+  "userIdentity": {
+    "type": "Root",
+    "arn": "arn:aws:iam::111122223333:root"
+  },
+  "eventID": "test-root-key",
+  "requestParameters": null,
+  "responseElements": {
+    "accessKey": {
+      "accessKeyId": "AKIA_EXAMPLE_KEY_ID",
+      "status": "Active",
+      "createDate": "Dec 3, 2026 10:00:00 AM"
+    }
+  }
+}
