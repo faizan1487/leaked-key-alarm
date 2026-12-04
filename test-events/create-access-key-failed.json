@@ -1,0 +1,22 @@
+{
+  "eventVersion": "1.10",
+  "eventSource": "iam.amazonaws.com",
+  "eventName": "CreateAccessKey",
+  "eventTime": "2026-12-03T10:00:00Z",
+  "awsRegion": "us-east-1",
+  "sourceIPAddress": "203.0.113.10",
+  "userAgent": "aws-cli/2.17.0 test",
+  "recipientAccountId": "111122223333",
+  "eventType": "AwsApiCall",
+  "userIdentity": {
+    "type": "AssumedRole",
+    "arn": "arn:aws:sts::111122223333:assumed-role/Admin/someone"
+  },
+  "eventID": "test-failed",
+  "requestParameters": {
+    "userName": "alarm-test-user"
+  },
+  "responseElements": null,
+  "errorCode": "AccessDenied",
+  "errorMessage": "User is not authorized to perform: iam:CreateAccessKey"
+}

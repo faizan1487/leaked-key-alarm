@@ -44,3 +44,15 @@ variable "force_destroy_bucket" {
   type        = bool
   default     = false
 }
+
+variable "auto_remediate" {
+  description = "true: set new IAM user access keys to Inactive. false: dry run, the email only says what would happen."
+  type        = bool
+  default     = false
+}
+
+variable "allow_list" {
+  description = "IAM user names whose new access keys are never deactivated (for example your own admin user)."
+  type        = list(string)
+  default     = []
+}

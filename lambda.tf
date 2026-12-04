@@ -22,7 +22,9 @@ resource "aws_lambda_function" "notifier" {
 
   environment {
     variables = {
-      TOPIC_ARN = aws_sns_topic.alerts.arn
+      TOPIC_ARN      = aws_sns_topic.alerts.arn
+      AUTO_REMEDIATE = tostring(var.auto_remediate)
+      ALLOW_LIST     = jsonencode(var.allow_list)
     }
   }
 

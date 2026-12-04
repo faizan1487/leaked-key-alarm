@@ -4,3 +4,7 @@ aws_profile = "personal"
 
 # Optional
 # aws_region = "ap-southeast-2"
+
+# Auto-remediation: start with false (dry run), switch to true once the emails look right.
+# auto_remediate = false
+# allow_list     = ["your-admin-user"]
