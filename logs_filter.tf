@@ -1,5 +1,5 @@
 locals {
-  alarm_filter_pattern = "{ ($.eventName = \"CreateAccessKey\") || ($.eventName = \"ConsoleLogin\") || (($.userIdentity.type = \"Root\") && ($.eventType != \"AwsServiceEvent\")) }"
+  alarm_filter_pattern = "{ ($.eventName = \"CreateAccessKey\") || ($.eventName = \"ConsoleLogin\") || (($.userIdentity.type = \"Root\") && ($.eventType != \"AwsServiceEvent\")) || ($.userIdentity.accessKeyId = \"AKIA*\") }"
 }
 
 resource "aws_lambda_permission" "logs" {

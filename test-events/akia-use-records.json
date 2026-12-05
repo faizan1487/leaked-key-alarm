@@ -1,0 +1,93 @@
+[
+  {
+    "eventVersion": "1.10",
+    "eventSource": "sts.amazonaws.com",
+    "eventName": "GetCallerIdentity",
+    "eventTime": "2026-12-04T10:01:00Z",
+    "eventID": "akia-1",
+    "awsRegion": "us-east-1",
+    "sourceIPAddress": "203.0.113.10",
+    "userAgent": "aws-cli/2.17.0 test",
+    "recipientAccountId": "111122223333",
+    "eventType": "AwsApiCall",
+    "userIdentity": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::111122223333:user/alarm-test-user",
+      "userName": "alarm-test-user",
+      "accessKeyId": "AKIA_EXAMPLE_KEY_ONE"
+    }
+  },
+  {
+    "eventVersion": "1.10",
+    "eventSource": "s3.amazonaws.com",
+    "eventName": "ListBuckets",
+    "eventTime": "2026-12-04T10:02:00Z",
+    "eventID": "akia-2",
+    "awsRegion": "us-east-1",
+    "sourceIPAddress": "203.0.113.10",
+    "userAgent": "aws-cli/2.17.0 test",
+    "recipientAccountId": "111122223333",
+    "eventType": "AwsApiCall",
+    "userIdentity": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::111122223333:user/alarm-test-user",
+      "userName": "alarm-test-user",
+      "accessKeyId": "AKIA_EXAMPLE_KEY_ONE"
+    },
+    "errorCode": "AccessDenied"
+  },
+  {
+    "eventVersion": "1.10",
+    "eventSource": "sts.amazonaws.com",
+    "eventName": "GetCallerIdentity",
+    "eventTime": "2026-12-04T10:03:00Z",
+    "eventID": "akia-3",
+    "awsRegion": "us-east-1",
+    "sourceIPAddress": "198.51.100.7",
+    "userAgent": "aws-cli/2.17.0 test",
+    "recipientAccountId": "111122223333",
+    "eventType": "AwsApiCall",
+    "userIdentity": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::111122223333:user/alarm-test-user",
+      "userName": "alarm-test-user",
+      "accessKeyId": "AKIA_EXAMPLE_KEY_ONE"
+    }
+  },
+  {
+    "eventVersion": "1.10",
+    "eventSource": "sts.amazonaws.com",
+    "eventName": "GetCallerIdentity",
+    "eventTime": "2026-12-04T10:04:00Z",
+    "eventID": "akia-4",
+    "awsRegion": "ap-southeast-2",
+    "sourceIPAddress": "192.0.2.44",
+    "userAgent": "aws-cli/2.17.0 test",
+    "recipientAccountId": "111122223333",
+    "eventType": "AwsApiCall",
+    "userIdentity": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::111122223333:user/ci-deployer",
+      "userName": "ci-deployer",
+      "accessKeyId": "AKIA_EXAMPLE_KEY_TWO"
+    }
+  },
+  {
+    "eventVersion": "1.10",
+    "eventSource": "s3.amazonaws.com",
+    "eventName": "ListBuckets",
+    "eventTime": "2026-12-04T10:05:00Z",
+    "eventID": "akia-5",
+    "awsRegion": "ap-southeast-2",
+    "sourceIPAddress": "192.0.2.44",
+    "userAgent": "aws-cli/2.17.0 test",
+    "recipientAccountId": "111122223333",
+    "eventType": "AwsApiCall",
+    "userIdentity": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::111122223333:user/ci-deployer",
+      "userName": "ci-deployer",
+      "accessKeyId": "AKIA_EXAMPLE_KEY_TWO"
+    }
+  }
+]

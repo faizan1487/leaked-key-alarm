@@ -8,3 +8,8 @@ aws_profile = "personal"
 # Auto-remediation: start with false (dry run), switch to true once the emails look right.
 # auto_remediate = false
 # allow_list     = ["your-admin-user"]
+
+# Permanent (AKIA) keys: alert on use, optionally disable, daily check.
+# auto_disable_akia  = false
+# allowed_akia_keys  = []                      # key IDs you keep on purpose
+# key_audit_schedule = "cron(0 4 * * ? *)"     # UTC
