@@ -118,7 +118,7 @@ sequenceDiagram
     LG->>F: every event checked
     F-->>LG: no match: ignored
     F->>L: match: batch of matching events
-    L->>L: unzip batch; one alert per v1 event, one alert per AKIA key
+    L->>L: unzip batch, one alert per v1 event and one per AKIA key
     opt auto_remediate / auto_disable_akia is on (not allow-listed, not root)
         L->>IAM: UpdateAccessKey(Status=Inactive)
     end
