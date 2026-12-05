@@ -1,0 +1,17 @@
+{
+  "eventVersion": "1.10",
+  "eventSource": "s3.amazonaws.com",
+  "eventName": "ListBuckets",
+  "eventTime": "2026-12-04T10:00:00Z",
+  "eventID": "akia-root",
+  "awsRegion": "us-east-1",
+  "sourceIPAddress": "203.0.113.99",
+  "userAgent": "aws-cli/2.17.0 test",
+  "recipientAccountId": "111122223333",
+  "eventType": "AwsApiCall",
+  "userIdentity": {
+    "type": "Root",
+    "arn": "arn:aws:iam::111122223333:root",
+    "accessKeyId": "AKIA_EXAMPLE_ROOT_KEY"
+  }
+}

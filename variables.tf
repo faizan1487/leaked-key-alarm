@@ -56,3 +56,21 @@ variable "allow_list" {
   type        = list(string)
   default     = []
 }
+
+variable "auto_disable_akia" {
+  description = "true: set a permanent (AKIA) key to Inactive when it is used. false: dry run, the email only says what would happen."
+  type        = bool
+  default     = false
+}
+
+variable "allowed_akia_keys" {
+  description = "Permanent access key IDs you keep on purpose. Their use is not alerted, and the daily check skips them."
+  type        = list(string)
+  default     = []
+}
+
+variable "key_audit_schedule" {
+  description = "When the daily permanent-key check runs (EventBridge Scheduler expression, UTC)."
+  type        = string
+  default     = "cron(0 4 * * ? *)"
+}

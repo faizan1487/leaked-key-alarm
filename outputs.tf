@@ -17,3 +17,7 @@ output "trail_log_group" {
 output "alerts_topic_arn" {
   value = aws_sns_topic.alerts.arn
 }
+
+output "key_audit_function_name" {
+  value = aws_lambda_function.key_audit.function_name
+}

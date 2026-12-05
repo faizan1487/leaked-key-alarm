@@ -32,7 +32,7 @@ data "aws_iam_policy_document" "notifier" {
   }
 
   dynamic "statement" {
-    for_each = var.auto_remediate ? [1] : []
+    for_each = var.auto_remediate || var.auto_disable_akia ? [1] : []
     content {
       sid       = "DeactivateUserKeys"
       actions   = ["iam:UpdateAccessKey"]
@@ -41,7 +41,7 @@ data "aws_iam_policy_document" "notifier" {
   }
 
   dynamic "statement" {
-    for_each = var.auto_remediate && length(var.allow_list) > 0 ? [1] : []
+    for_each = (var.auto_remediate || var.auto_disable_akia) && length(var.allow_list) > 0 ? [1] : []
     content {
       sid     = "NeverTouchAllowList"
       effect  = "Deny"

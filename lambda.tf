@@ -1,6 +1,7 @@
 data "archive_file" "notifier" {
   type        = "zip"
-  source_file = "${path.module}/lambda/handler.py"
+  source_dir  = "${path.module}/lambda"
+  excludes    = ["__pycache__"]
   output_path = "${path.module}/build/notifier.zip"
 }
 
@@ -22,9 +23,11 @@ resource "aws_lambda_function" "notifier" {
 
   environment {
     variables = {
-      TOPIC_ARN      = aws_sns_topic.alerts.arn
-      AUTO_REMEDIATE = tostring(var.auto_remediate)
-      ALLOW_LIST     = jsonencode(var.allow_list)
+      TOPIC_ARN         = aws_sns_topic.alerts.arn
+      AUTO_REMEDIATE    = tostring(var.auto_remediate)
+      ALLOW_LIST        = jsonencode(var.allow_list)
+      AUTO_DISABLE_AKIA = tostring(var.auto_disable_akia)
+      ALLOWED_AKIA_KEYS = jsonencode(var.allowed_akia_keys)
     }
   }
 
