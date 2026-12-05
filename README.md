@@ -18,7 +18,7 @@ flowchart LR
         CT --> LG[(CloudWatch Logs group<br/>7 days)]
         LG -->|subscription filter:<br/>CreateAccessKey, ConsoleLogin, root,<br/>any AKIA key use| L
         L[Lambda notifier<br/>python3.12 arm64<br/>formats the alert] -->|Publish| SNS[SNS topic]
-        L -.->|CreateAccessKey for an IAM user,<br/>auto_remediate = true| IAM[IAM UpdateAccessKey<br/>→ Inactive]
+        L -.->|new IAM user key: auto_remediate = true<br/>AKIA key used: auto_disable_akia = true| IAM[IAM UpdateAccessKey<br/>→ Inactive]
         L --> CW[(Lambda logs<br/>14 days)]
         B[AWS Budgets $5/month] --> MAIL
         SCH[EventBridge Scheduler<br/>daily] --> AUD[key-audit Lambda<br/>read-only IAM] -->|Publish if AKIA keys exist| SNS
@@ -75,6 +75,28 @@ v2 only catches someone *creating* a key. v3 catches a key that already leaked a
 
 **Duplicate emails across batches (not built).** Grouping works within one Lambda batch; a key used over several minutes can arrive in several batches and send several emails. A cheap fix: a DynamoDB table keyed by key ID with a 1-hour TTL. Before emailing, the Lambda does a conditional `PutItem` (`attribute_not_exists`) and skips the email if the item already exists. Free tier, about 10 lines of code, one more IAM permission.
 
+### Daily key check, step by step
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as EventBridge Scheduler
+    participant K as key-audit Lambda
+    participant IAM as IAM (read-only)
+    participant SNS as SNS topic
+    actor M as Your inbox
+
+    S->>K: every day 04:00 UTC
+    K->>IAM: ListUsers, ListAccessKeys, GetAccessKeyLastUsed
+    K->>IAM: GetAccountSummary (root key present?)
+    alt Active AKIA key not in allowed_akia_keys, or root key
+        K->>SNS: Publish(report: key, user, age, last used)
+        SNS->>M: email
+    else account clean
+        K-->>K: no email
+    end
+```
+
 ### One alert, step by step
 
 ```mermaid
@@ -86,17 +108,21 @@ sequenceDiagram
     participant LG as CloudWatch Logs
     participant F as Subscription filter
     participant L as Lambda
+    participant IAM as IAM
     participant SNS as SNS topic
     actor M as Your inbox
 
-    A->>AWS: CreateAccessKey / ConsoleLogin / root action
+    A->>AWS: CreateAccessKey / ConsoleLogin / root action / any call with an AKIA key
     AWS->>CT: event recorded (any region)
-    CT->>LG: delivered in ~5 min (also archived to S3)
+    CT->>LG: delivered in ~2–10 min (also archived to S3)
     LG->>F: every event checked
     F-->>LG: no match: ignored
     F->>L: match: batch of matching events
-    L->>L: unzip batch, format each event
-    L->>SNS: Publish(subject, message)
+    L->>L: unzip batch; one alert per v1 event, one alert per AKIA key
+    opt auto_remediate / auto_disable_akia is on (not allow-listed, not root)
+        L->>IAM: UpdateAccessKey(Status=Inactive)
+    end
+    L->>SNS: Publish(subject, message with Action line)
     SNS->>M: email alert
 ```
 
